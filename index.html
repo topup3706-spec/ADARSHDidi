@@ -1,0 +1,213 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ask Didi - Science Questions</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }body {
+  background: linear-gradient(to right, #e0f7fa, #fff);
+  color: #333;
+  min-height: 100vh;
+}
+
+.container {
+  padding: 20px;
+  max-width: 600px;
+  margin: 60px auto;
+  text-align: center;
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+h1 {
+  font-size: 28px;
+  margin-bottom: 20px;
+}
+
+.btn {
+  padding: 12px 28px;
+  margin: 10px;
+  border: none;
+  border-radius: 30px;
+  font-size: 18px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.yes {
+  background-color: #00bfa5;
+  color: white;
+}
+
+.no {
+  background-color: #ff5252;
+  color: white;
+}
+
+.btn:hover {
+  opacity: 0.9;
+}
+
+.questions {
+  display: none;
+  text-align: left;
+  margin-top: 20px;
+}
+
+.question-block {
+  background: #f9f9f9;
+  padding: 15px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+textarea {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  resize: vertical;
+}
+
+input[type="file"] {
+  margin-top: 10px;
+}
+
+.submit-btn {
+  background-color: #f44336;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 25px;
+  margin-top: 10px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.submit-btn.sent {
+  background-color: #4caf50;
+}
+
+.edit-btn {
+  background-color: #1976d2;
+  color: white;
+  padding: 5px 12px;
+  border: none;
+  border-radius: 5px;
+  margin-left: 10px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.loading {
+  font-size: 14px;
+  color: #888;
+  margin-top: 5px;
+}
+
+  </style>
+</head><body>
+  <div class="container" id="intro">
+    <h1>क्या आप महान आदर्श के Science Questions Solve करना चाहती हो? 🧠📚</h1>
+    <button class="btn yes" onclick="startQuestions()">Yes</button>
+    <button class="btn no" onclick="alert('ठीक है 😊 जब मन हो तब दे देना!')">No</button>
+  </div>  <div class="container questions" id="questionsContainer"></div>  <script>
+    const BOT_TOKEN = "8083033821:AAHHD3cC5TF5sM-gkdM2qipa38ddgcI1MSY"; // Paste your Bot Token here
+    const CHAT_ID = "7742630008";   // Paste your Chat ID here
+
+    const questions = [
+      "1. Draw neat and clean diagram of digestive system of human and label it.",
+      "2. Explain: The heart is our pump. OR Explain the circulation path of blood in human heart. OR Draw the schematic sectional view (diagram) of human heart and also describe the circulation of blood in heart.",
+      "3. Explain the excretory system of human being with diagram.",
+      "4. Write short note on: Excretion in plants",
+      "5. Draw a neat labelled diagram of a nephron. Explain the process of urine formation in human being.",
+      "6. What are the differences between aerobic and anaerobic respiration? Name some organisms that use the anaerobic mode of respiration. OR Differentiate between Aerobic respiration and Anaerobic respiration."
+    ];
+
+    function startQuestions() {
+      document.getElementById('intro').style.display = 'none';
+      const container = document.getElementById('questionsContainer');
+      container.style.display = 'block';
+
+      questions.forEach((q, index) => {
+        const div = document.createElement('div');
+        div.className = 'question-block';
+        div.innerHTML = `
+          <b>${q}</b>
+          <textarea placeholder="Write your answer here..."></textarea><input type="file" accept="image/*">
+      <br>
+      <button class="submit-btn" onclick="submitAnswer(this, ${index})">Send</button>
+      <span class="loading"></span>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function submitAnswer(button, index) {
+  const block = button.parentElement;
+  const textarea = block.querySelector('textarea');
+  const fileInput = block.querySelector('input[type="file"]');
+  const loading = block.querySelector('.loading');
+  const editBtn = block.querySelector('.edit-btn');
+
+  if (button.classList.contains('sent')) return;
+
+  const text = textarea.value.trim();
+  if (!text && !fileInput.files[0]) {
+    alert('Please write an answer or upload an image.');
+    return;
+  }
+
+  loading.innerText = 'Sending...';
+  button.disabled = true;
+
+  const formData = new FormData();
+  formData.append('chat_id', CHAT_ID);
+  formData.append('caption', `Q${index + 1}: ${text}`);
+
+  if (fileInput.files[0]) {
+    formData.append('photo', fileInput.files[0]);
+  }
+
+  fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, {
+    method: 'POST',
+    body: formData
+  })
+    .then(res => res.json())
+    .then(data => {
+      button.classList.add('sent');
+      button.innerText = 'Sent ✔';
+      loading.innerText = '';
+      textarea.disabled = true;
+      fileInput.disabled = true;
+
+      const edit = document.createElement('button');
+      edit.innerText = 'Edit';
+      edit.className = 'edit-btn';
+      edit.onclick = () => {
+        textarea.disabled = false;
+        fileInput.disabled = false;
+        button.disabled = false;
+        button.classList.remove('sent');
+        button.innerText = 'Send';
+        edit.remove();
+      };
+      block.appendChild(edit);
+    })
+    .catch(err => {
+      alert('Failed to send. Please check your internet or bot details.');
+      button.disabled = false;
+      loading.innerText = '';
+    });
+}
+
+  </script>
+</body></html>
